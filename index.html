@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CƯỢC VUI - Mini Game Mô Phỏng</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- MÀN HÌNH KHÓA MẬT KHẨU -->
+<div id="lockScreen">
+    <div class="lock-box">
+        <h1>🔒 CƯỢC VUI</h1>
+       
+<p>Vui lòng nhập mật khẩu để tiếp tục</p>
+
+<p class="game-notice">
+    ⚠️ TẠO MỤC ĐÍCH GIẢI TRÍ CÁ NHÂN
+    <br>
+    Trò chơi chỉ sử dụng điểm ảo, không có giá trị quy đổi thành tiền.
+</p>
+
+        <input
+            type="password"
+            id="passwordInput"
+            placeholder="Nhập mật khẩu..."
+        >
+
+        <button onclick="checkPassword()">MỞ KHÓA</button>
+
+        <p id="errorText"></p>
+    </div>
+</div>
+<div id="rotate">📱 Hãy xoay ngang điện thoại để chơi CƯỢC VUI</div>
+<div id="app">
+    <header>
+    <h1>CƯỢC VUI</h1>
+    <div class="hud">
+      <span class="bal">💎 <b id="bal">600000</b> điểm ảo</span>
+      <button id="btnMusic" title="Bật/tắt nhạc nền">🔇 Nhạc</button>
+      <button id="btnSfx" title="Bật/tắt hiệu ứng âm thanh">🔇 Hiệu ứng</button>
+      <button id="btnFs" title="Toàn màn hình">⛶</button>
+      <button id="btnReset">↺ Chơi lại</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tai" class="side">
+      <h2>TÀI</h2><div class="icon">🐉</div>
+      <div class="range">11 – 18</div>
+      <div>Bạn đặt: <b id="mineTai">0</b></div>
+      <div>👥 <b id="cntTai">0</b> người</div>
+      <div>💰 <b id="sumTai">0</b></div>
+    </section>
+
+    <section id="stage">
+      <div id="status">Chọn TÀI hoặc XỈU rồi nhấn BẮT ĐẦU</div>
+      <div id="timer"></div>
+      <div id="spectators"></div>
+      <div id="dealer"><img alt="荷官"></div>
+      <div id="table">
+        <!-- #shaker: gom bát + xúc xắc thành 1 khối để lắc cùng lúc, không tách rời -->
+        <div id="shaker">
+          <div id="dice"><div class="die"></div><div class="die"></div><div class="die"></div></div>
+          <div id="bowl"><span>✋ KÉO BÁT ĐỂ MỞ</span></div>
+        </div>
+      </div>
+      <div id="total"></div>
+      <div id="flash"></div>
+      <canvas id="fx"></canvas>
+      <div id="toast"></div>
+    </section>
+
+    <section id="xiu" class="side">
+      <h2>XỈU</h2><div class="icon">🐢</div>
+      <div class="range">3 – 10</div>
+      <div>Bạn đặt: <b id="mineXiu">0</b></div>
+      <div>👥 <b id="cntXiu">0</b> người</div>
+      <div>💰 <b id="sumXiu">0</b></div>
+    </section>
+  </main>
+
+  <!-- Ô CƯỢC BÃO: bấm chọn ô rồi bấm chip để cộng tiền -->
+  <section id="baoZone">
+    <div class="bao-title">🌪️ BÃO 3 CON <small>ăn 1:16</small></div>
+    <div>Bạn đặt: <b id="mineBao">0</b></div>
+    <button id="baoClear" title="Xóa cược bão">✖ Xóa</button>
+  </section>
+
+  <footer>
+    <div class="bet">
+      <div class="chips" id="chips"></div>
+      <div class="custom">
+        <button id="btnMinus">−</button>
+        <input id="betInput" type="number" min="1" step="50000" value="10000">
+        <button id="btnPlus">+</button>
+        <button id="btnStart" class="go">BẮT ĐẦU</button>
+        <button id="btnCancel" type="button">HỦY</button>
+        
+      </div>
+    </div>
+   <div class="info">
+    <div class="stats">
+        📊 Tài: <b id="stTai">0</b>
+        (<span id="pcTai">0</span>%) ·
+        Xỉu: <b id="stXiu">0</b>
+        (<span id="pcXiu">0</span>%)
+    </div>
+
+    <div id="history"></div>
+
+    <!-- THÊM BIỂU ĐỒ LỊCH SỬ TẠI ĐÂY -->
+    <div id="historyChart"></div>
+</div>
+</div>
+<script src="game.js"></script>
+
+<script>
+    // ĐỔI MẬT KHẨU TẠI ĐÂY
+    const CORRECT_PASSWORD = "231008";
+
+    // Kiểm tra phiên đăng nhập
+    if (sessionStorage.getItem("gameUnlocked") === "true") {
+        document.getElementById("lockScreen").style.display = "none";
+    }
+
+    function checkPassword() {
+        const password = document.getElementById("passwordInput").value;
+        const error = document.getElementById("errorText");
+
+                if (password === CORRECT_PASSWORD) {
+            sessionStorage.setItem("gameUnlocked", "true");
+
+            document.getElementById("lockScreen").style.display = "none";
+
+            // Tự bật nhạc nền + hiệu ứng sau khi mở khóa
+                        setMusic(true);
+            setSfx(true);
+        } else {
+            error.textContent = "❌ Mật khẩu không chính xác!";
+            document.getElementById("passwordInput").value = "";
+        }
+    }
+
+    // Nhấn Enter để mở khóa
+    document.getElementById("passwordInput").addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            checkPassword();
+        }
+    });
+</script>
+
+</body>
+</html>
