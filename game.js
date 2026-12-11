@@ -371,7 +371,8 @@ isDraggingBowl = false;
   $('shaker').classList.remove('shaking');
   bot = { tai: {n: rnd(8, 30), sum: rnd(20, 90) * 1000}, xiu: {n: rnd(8, 30), sum: rnd(20, 90) * 1000} };
   $('total').className = ''; $('bowl').className = '';
-  document.querySelectorAll('.die').forEach(d => d.classList.remove('show','roll'));
+  $('dice').classList.remove('settled');
+  document.querySelectorAll('.die').forEach(d => { d.classList.remove('show','roll'); d.style.transform = ''; });
   react(null); $('status').textContent = S.bal <= 0 ? 'Hết điểm! Nhấn "Chơi lại" để bắt đầu lại' : 'Chọn TÀI hoặc XỈU rồi nhấn BẮT ĐẦU';
   $('timer').textContent = ''; render();
 }
@@ -402,9 +403,11 @@ async function start() {
 const dice = document.querySelectorAll('.die');
 
 // Xúc xắc nằm dưới bát, tuyệt đối không hiện khi lắc
+$('dice').classList.remove('settled');
 dice.forEach(d => {
     setDie(d, rnd(1, 6));
     d.classList.remove('show', 'roll');
+    d.style.transform = '';
 });
 
 // Bát và xúc xắc lắc chung một khối
@@ -445,7 +448,10 @@ react(null);
 dice.forEach((d, i) => {
     d.classList.remove('show', 'roll');
     setDie(d, diceVals[i]);
+    // Xúc xắc tách khỏi bát, nằm lệch nhẹ trên mặt bàn (bát vẫn che phía trên)
+    d.style.transform = `translate(${rnd(-5, 5)}px, ${rnd(-6, 6)}px) rotate(${rnd(-22, 22)}deg)`;
 });
+$('dice').classList.add('settled');
 
   sndDice();
 
