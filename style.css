@@ -639,3 +639,15 @@ footer > div,
         min-width: 620px;
     }
 }
+
+
+/* ===== XÚC XẮC NẰM SẴN DƯỚI BÁT SAU KHI LẮC ===== */
+/* Xúc xắc hiện sẵn trên mặt bàn nhưng bị bát (z-index cao hơn) che phủ.
+   Khi kéo/mở bát là thấy ngay xúc xắc bên dưới. Thu nhỏ nhẹ để không lòi ra ngoài mép bát. */
+#dice.settled {
+    transform: scale(.82);
+}
+#dice.settled .die {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
